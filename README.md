@@ -6,7 +6,7 @@ Traduisez en direct les dialogues de **Star Trek Online** de l’anglais vers le
 
 **[⬇ Télécharger STO Live Translator v0.67 pour Windows 64 bits (11 Mo)](https://github.com/Kjanalegt/Star-Trek-Online-Translator/raw/refs/heads/main/v0.67-Public.zip)**
 
-![Exemple de dialogues traduits par Argos dans la chatbox](images/chat.png)
+(Demo ancienne version sous GTP Mini4o : https://www.youtube.com/watch?v=eekPSeSTQIE&lc=UgzOwiTks4XXKc8Hlhx4AaABAg.AedgqJY0KEDAedqin02p8V )
 
 ## Démarrage rapide
 

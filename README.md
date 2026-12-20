@@ -7,6 +7,7 @@ Traduisez en direct les dialogues de **Star Trek Online** de l’anglais vers le
 ## Démarrage rapide
 
 1. Téléchargez `v0.67-Public.zip` et extrayez toute l’archive.
+## 📥 Téléchargement [⬇️ Télécharger STO Live Translator v0.67 — Windows 64 bits](https://github.com/Kjanalegt/Star-Trek-Online-Translator/raw/refs/heads/main/v0.67-Public.zip)
 2. Double-cliquez sur `LANCER.bat`. Au premier démarrage, laissez la console ouverte pendant le téléchargement automatique des dépendances et du modèle (environ 160 Mo).
 3. Dans le chat de STO, tapez `/chatlog 1`, puis parlez à un PNJ.
 4. Dans l’onglet **Direct** du traducteur, sélectionnez le dossier `Live\logs\GameClient` de votre installation de STO.

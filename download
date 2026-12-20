@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*.sqlite*
+*.log
+.env
+.env.*
+.venv*/
+translate-en_fr-*/
+src/python/*
+!src/python/python313._pth

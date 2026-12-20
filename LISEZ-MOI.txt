@@ -1,4 +1,4 @@
-STO LIVE TRANSLATOR   /   0.6.7 portable   /   Windows x64
+STO LIVE TRANSLATOR   /   0.67-Public   /   Windows x64
 Dialogues anglais → français • fonctionnement local par défaut
 
 DÉMARRAGE

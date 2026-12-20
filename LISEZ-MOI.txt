@@ -1,0 +1,57 @@
+STO LIVE TRANSLATOR   /   0.6.7 portable   /   Windows x64
+Dialogues anglais → français • fonctionnement local par défaut
+
+DÉMARRAGE
+1. Décompressez TOUT le ZIP dans un dossier court et accessible en écriture, par exemple C:\Jeux\STO_Live. Ne lancez pas le programme depuis l’archive. Fermez votre ancienne version et gardez-la séparément.
+2. Double-cliquez sur LANCER.bat. Python 3.13.17 x64 est inclus. Aucun Python système, pip ou compte OpenAI à installer. Laissez la console ouverte pendant le premier téléchargement des bibliothèques et du modèle (environ 160 Mo au total). Les fichiers restent dans ce dossier. Le test doit afficher « Bienvenue à bord, amiral ! ». Ensuite, le mode local fonctionne sans connexion au service de traduction.
+3. Dans Traduction, cliquez sur « Tester la phrase ci-dessus ». Le résultat apparaît juste dessous, même sans STO. Ce test interroge le moteur choisi sans utiliser le cache.
+4. Dans le chat du jeu, tapez /chatlog 1 puis parlez à un PNJ. Dans Direct, sélectionnez le dossier Live\logs\GameClient de votre installation STO. Le dossier permet de suivre le changement de fichier. Vous pouvez aussi sélectionner un seul fichier chat*.log.
+5. Cliquez sur « Tester les 5 derniers dialogues » pour relire les dialogues récents, puis « Démarrer en direct » pour suivre les nouveaux messages. Pour désactiver la journalisation du jeu, tapez /chatlog 0.
+
+AFFICHAGE ET RACCOURCIS
+Utilisez STO en mode fenêtré sans bordure. Activez la chatbox ou les sous-titres dans Direct. Déplacez et redimensionnez les fenêtres déverrouillées, puis verrouillez-les pour laisser passer les clics. La chatbox accueille les dialogues nommés et anonymes. Les sous-titres affichent les entrées Mission et NPC sans nom, parfois des annonces. Les longs textes sont paginés.
+Réduisez le panneau en badge pour continuer à jouer.
+• Clic gauche sur le badge pour masquer ou afficher les fenêtres activées.
+• Double-clic gauche pour les déverrouiller ou les reverrouiller.
+• Glisser avec le bouton gauche pour déplacer le badge.
+• Clic droit pour rouvrir le panneau et lui donner le focus.
+• F2, facultatif dans Direct, ouvre aussi le panneau. Ce raccourci global réserve la touche dans toutes les applications. Décochez-le si elle sert dans le jeu.
+
+MOTEURS ET DONNÉES
+Argos • STO fonctionne sur votre PC, sans clé et sans LLM. Le modèle de traduction OPUS-MT anglais-français distribué par Argos utilise le processeur via CTranslate2 et SentencePiece. Par défaut, le logiciel choisit Argos. Si vous aviez sélectionné OpenAI auparavant, vérifiez le moteur actif avant de lancer le direct.
+
+Argos vérifie les nombres après traduction. Si une valeur manque, il tente une correction locale. Si le doute persiste, la phrase source apparaît entre crochets avec la mention VO. Les traductions exactes définies avec => restent prioritaires.
+Dans Traduction → Argos, « Français STO » améliore certaines expressions tactiques et le nom des peuples de la saison 12. Décochez cette option pour retrouver les règles et le cache Argos de la version 0.6.6. Les deux modes conservent les corrections numériques et votre lexique. Changer de mode vide la file de traduction. Luna garde ses réglages et son cache.
+Pour comparer les deux modes, testez la phrase suivante avant et après avoir décoché la case.
+If the Tzenkethi are behind all of this, we must be ready to meet them in battle!
+
+Le lexique local de l’onglet Traduction accepte une règle par ligne.
+• Incoming hail = Incoming message
+Le signe = reformule une expression anglaise avant sa traduction par Argos.
+• Return fire! => Ripostez !
+Le signe => fixe directement le français d’une phrase entière, ponctuation comprise. Cette règle est prioritaire sur les ordres intégrés. Elle ignore la casse. Ne saisissez pas les puces des exemples.
+• Le programme reconnaît certains ordres de passerelle ainsi que des expressions de détection et de communication. Il tente de préserver les préfixes des vaisseaux. Des contresens restent possibles. Modifier le lexique vide les tâches en attente et sélectionne un cache correspondant aux nouvelles règles.
+• Essayez cette réplique dans le champ de test de l’onglet Traduction
+I'm reading two ships in local space. Incoming hail from the I.K.S. Kor, Admiral.
+
+Passage à GPT-6 Luna • ouvrez CLE_OPENAI.html ou le guide dans Traduction → OpenAI. Si votre clé est déjà enregistrée, vous pouvez la garder tant que le projet autorise gpt-6-luna et que la clé permet les requêtes Chat Completions. Aucun modèle à configurer sur le site. Les traductions des anciens modèles ne sont pas réutilisées. Le bouton de test ignore le cache et affiche le modèle renvoyé par l’API et le temps écoulé.
+OpenAI reçoit uniquement les dialogues à traduire et les consignes si vous sélectionnez ce moteur. Ne mettez aucune information personnelle dans les consignes ou le lexique, enregistrés dans les paramètres Windows.
+OpenAI : option payante utilisant votre propre clé API. La clé peut être fournie par OPENAI_API_KEY. Si vous cochez la mémorisation, elle reste en clair dans les paramètres Windows. Décochez la case pour effacer la clé enregistrée. Les réglages Windows sont partagés avec les anciennes versions, y compris le moteur sélectionné depuis la version 0.6.0 si celui-ci reste disponible.
+Aucune bascule automatique entre moteurs. Arrêter ou changer de moteur vide les tâches en attente et les sous-titres. Une requête déjà transmise peut finir. Le cache local cache.sqlite conserve les phrases et leurs traductions séparées par moteur. Fermez le programme avant de le supprimer. Ne partagez ni cache, ni journaux de jeu, ni paramètres personnels.
+
+DÉPANNAGE
+• Démarrage impossible : exécutez INSTALLER.bat depuis le dossier extrait. Vérifiez la présence du dossier python et la connexion. INSTALLER.bat retélécharge les bibliothèques. En cas de problème de DLL, vérifiez le runtime Microsoft Visual C++ x64.
+• Moteur local indisponible : fermez l’application, lancez INSTALLER_ARGOS.bat avec Internet pour réinstaller le modèle, puis consultez argos_errors.log si nécessaire. L’ancien environnement .venv_argos ne sert plus.
+• Pas de dialogue : vérifiez que le fichier chat*.log change quand le PNJ parle. Seules les entrées NPC et Mission sont lues pour la traduction. Le programme ne fait ni OCR ni modification du jeu. Le test des cinq derniers dialogues examine les 4 derniers Mio. Les répétitions identiques sont filtrées pendant une minute en direct.
+• Contrôle développeur après installation : python\python.exe test_live.py
+• Avant diffusion publique, vérifiez sous Windows les raccourcis, le focus en mode badge, les clics traversants et le suivi d’une mission réelle. Pour partager cette bêta, utilisez l’archive d’origine sans vos fichiers de travail.
+
+Projet indépendant, non affilié à Star Trek Online.
+Modèle OPUS-MT de Jörg Tiedemann et Santhosh Thottingal (2020), « OPUS-MT — Building open translation services for the World ». Modèle d’origine sous CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Paquet Argos 1.9 téléchargé depuis https://argos-net.com/v1/translate-en_fr-1_9.argosmodel ; notice dans translate-en_fr-1_9/README.md. Les poids sont utilisés sans modification.
+
+Python 3.13.17 embarqué pour Windows x64, licence dans python/LICENSE.txt. Source : https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip
+
+Repères de traduction • Le communiqué en français de Perfect World Europe et Cryptic emploie les pluriels Lukaris et Tzenkethis pour les peuples. L’annonce de Star Trek Online présente le général Rodek et leur rôle dans la mission. Les formulations françaises des ordres et des idiomes sont des choix de traduction de ce projet indépendant.
+https://jeuvideo.afjv.com/news/15704_star-trek-online-saison-12.htm
+https://www.playstartrekonline.com/en/news/article/10359283
+https://www.startrek.com/en-un/news/experience-new-alien-ships-from-the-tzenkethi

@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://github.com/Kjanalegt/Star-Trek-Online-Translator/releases">Toutes les versions</a> ·
-  <a href="https://www.youtube.com/watch?v=eekPSeSTQIE">Démo en jeu (ancienne version)</a> ·
+  <a href="https://www.youtube.com/watch?v=3HQ8RlBt7GE">Démo en jeu (V0.69)</a> ·
   <a href="https://github.com/Kjanalegt/Star-Trek-Online-Translator/issues">Signaler un problème</a>
 </p>
 

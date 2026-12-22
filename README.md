@@ -1,66 +1,81 @@
-# 🖖 STO Live Translator
+![STO Live Translator — anglais vers français](images/sto-lcars.png)
 
-Traduisez en direct les dialogues de **Star Trek Online** de l’anglais vers le français. Affichez les traductions dans une fenêtre de chat ou en sous-titres par-dessus le jeu.
+<p align="center">
+  <strong>Suivez les dialogues de Star Trek Online en français, directement dans le jeu.</strong><br>
+  Windows 64 bits · Python inclus · Traduction locale gratuite sans clé API
+</p>
 
-**Windows 64 bits · Python inclus · Traduction locale gratuite sans clé API**
+<h3 align="center"><a href="https://github.com/Kjanalegt/Star-Trek-Online-Translator/releases/download/v0.69-LCARS/STO-Live-v0.69-LCARS.zip">⬇ Télécharger la v0.69 LCARS pour Windows · 70 Mo</a></h3>
 
-**[⬇ Télécharger STO Live Translator v0.67 pour Windows 64 bits (11 Mo)](https://github.com/Kjanalegt/Star-Trek-Online-Translator/raw/refs/heads/main/v0.67-Public.zip)**
+<p align="center">
+  <a href="https://github.com/Kjanalegt/Star-Trek-Online-Translator/releases">Toutes les versions</a> ·
+  <a href="https://www.youtube.com/watch?v=eekPSeSTQIE">Démo en jeu (ancienne version)</a> ·
+  <a href="https://github.com/Kjanalegt/Star-Trek-Online-Translator/issues">Signaler un problème</a>
+</p>
 
-(Demo ancienne version sous GTP Mini4o : https://www.youtube.com/watch?v=eekPSeSTQIE&lc=UgzOwiTks4XXKc8Hlhx4AaABAg.AedgqJY0KEDAedqin02p8V )
+Le traducteur lit le journal de STO et affiche les répliques en français dans une fenêtre de chat ou en sous-titres par-dessus le jeu. Il ne modifie aucun fichier du jeu. Les dialogues et cinématiques sont pris en charge lorsque STO les écrit dans le journal.
 
-## Démarrage rapide
+## Première installation
 
-1. Téléchargez `v0.67-Public.zip` et extrayez toute l’archive.
-2. Double-cliquez sur `LANCER.bat`. Au premier démarrage, laissez la console ouverte pendant le téléchargement automatique des dépendances et du modèle (environ 160 Mo).
-3. Dans le chat de STO, tapez `/chatlog 1`, puis parlez à un PNJ.
-4. Dans l’onglet **Direct** du traducteur, sélectionnez le dossier `Live\logs\GameClient` de votre installation de STO.
-5. Activez la **chatbox** ou les **sous-titres**, puis cliquez sur **Démarrer en direct**.
+1. **Extrayez le ZIP complet** dans un nouveau dossier. Ouvrez `STO_Live` et double-cliquez sur **`LANCER.exe`**.
+2. Cliquez sur **Installer**. Gardez la fenêtre ouverte pendant le téléchargement d’Argos et son test automatique. Comptez environ 105 Mo supplémentaires la première fois.
+3. Dans le chat de Star Trek Online, tapez **`/chatlog 1`**, validez et parlez à un PNJ.
+4. Si le journal n’est pas détecté, cliquez sur **Localiser chatlog** et choisissez un fichier `chat*.log` dans `Live\logs\GameClient`.
+5. Quand **🟢 PRÊT** apparaît, cliquez sur **Start** et lancez un nouveau dialogue.
 
-Pour vérifier la configuration sans attendre une nouvelle réplique, cliquez sur **Tester les 5 derniers dialogues**.
+<p align="center"><img src="images/accueil.png" width="640" alt="Accueil LCARS avec Argos installé, chatlog localisé et bouton Start actif"></p>
 
-## Choisir un moteur
+> Si vous passez de la v0.67 à LCARS, gardez votre ancien dossier séparé. Vérifiez le moteur sélectionné dans **Réglages → Traduction**. Windows peut avoir conservé votre choix précédent.
 
-| Moteur | Fonctionnement |
-|---|---|
-| **Argos • STO** | Gratuit et local par défaut. Après installation, la traduction fonctionne hors ligne. Le lexique est personnalisable. |
-| **OpenAI • GPT-6 Luna** | Facultatif et payant. Les dialogues et les consignes sont envoyés à OpenAI. Le guide `CLE_OPENAI.html` explique comment utiliser votre clé API. |
+## Pendant une mission
+
+- **Affichage** — Passez STO en mode fenêtré sans bordure. Dans **Réglages → Direct**, choisissez la chatbox ou les sous-titres. Déverrouillez les fenêtres pour les déplacer, puis verrouillez-les pour cliquer à travers.
+- **Historique de session** — Retrouvez jusqu’à 3 000 répliques par personnage ou mot-clé. Affichez la VO sous le français et exportez les résultats en TXT. **Stop** conserve l’historique jusqu’à la fermeture du logiciel.
+- **Badge** — Réduisez le panneau pour jouer. Un clic gauche masque ou affiche les fenêtres, un double-clic les verrouille ou les déverrouille et un clic droit rouvre le panneau. Le raccourci **F2** est facultatif.
 
 <details>
-<summary>Voir le lexique et le test de traduction</summary>
+<summary><strong>Voir l’historique bilingue avec des dialogues d’exemple</strong></summary>
 
-![Onglet Traduction avec le moteur local et le lexique STO](images/traduction.png)
+![Historique de session avec recherche, texte anglais et export TXT](images/historique.png)
 
 </details>
 
-## En jeu
+## Quel moteur choisir ?
 
-Privilégiez le mode **fenêtré sans bordure**. Placez les fenêtres de traduction, puis verrouillez-les pour que vos clics passent à travers. Réduisez le panneau en badge pour continuer à jouer.
+| Moteur | Coût et fonctionnement |
+| --- | --- |
+| **Argos • STO** | Gratuit et sélectionné par défaut à la première installation. Après téléchargement, la traduction se fait sur votre PC. Lexique personnalisable et vouvoiement activé par défaut. |
+| **OpenAI** | Facultatif et payant, avec votre propre clé API. Les dialogues à traduire et vos consignes sont envoyés à OpenAI. Le guide est accessible dans **Réglages → Traduction**. |
 
-| Action | Effet |
-|---|---|
-| Clic gauche sur le badge | Afficher ou masquer les fenêtres |
-| Double-clic gauche | Verrouiller ou déverrouiller les fenêtres |
-| Clic droit ou **F2** | Rouvrir le panneau. F2 s’active dans **Direct**. |
-
-## Un dialogue manque ?
-
-Le traducteur lit les entrées `NPC` et `Mission` du journal du jeu. Les textes absents du journal ne peuvent pas être traduits. Si les sous-titres restent vides, activez la **chatbox** pour voir aussi les répliques des personnages nommés.
-
-Pour arrêter l’enregistrement du journal, tapez `/chatlog 0` dans le jeu.
-
-## Code source
-
-Le dossier [src](src/) contient les scripts de la version publique, les lanceurs Windows et les tests. Le téléchargement en haut de page inclut aussi Python et permet de démarrer directement avec `LANCER.bat`.
+## Besoin d’aide ?
 
 <details>
-<summary>Exécuter les sources sous Windows x64</summary>
+<summary><strong>Je ne trouve pas LANCER.exe</strong></summary>
 
-1. Extrayez [Python 3.13.17 embarqué x64](https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip) dans `src/python/` en conservant le fichier `python313._pth` fourni dans ce dépôt.
-2. Exécutez `src/LANCER.bat` pour installer les dépendances et le modèle.
-3. Depuis le dossier `src`, lancez `python\python.exe test_live.py` pour exécuter les tests.
+Dans les [fichiers de la version LCARS](https://github.com/Kjanalegt/Star-Trek-Online-Translator/releases/tag/v0.69-LCARS), choisissez **STO-Live-v0.69-LCARS.zip**. Les archives « Source code » et le bouton « Code → Download ZIP » contiennent les sources du dépôt. Le lanceur Windows et Python sont fournis dans le ZIP de la release.
+
+</details>
+
+<details>
+<summary><strong>Le voyant est vert, mais rien ne s’affiche</strong></summary>
+
+Un ancien journal peut encore être lisible. Retapez `/chatlog 1` dans STO et parlez à un PNJ. Dans **Réglages → Direct**, cliquez sur **Tester les 5 derniers dialogues**. Vérifiez que le fichier `chat*.log` sélectionné est bien celui que le jeu vient de modifier.
+
+La chatbox affiche aussi les répliques des personnages nommés. Les sous-titres se limitent aux entrées Mission et NPC sans nom. Les textes absents du journal ne peuvent pas être traduits.
+
+Pour arrêter l’enregistrement du journal dans STO, tapez `/chatlog 0`.
+
+</details>
+
+<details>
+<summary><strong>Comment signaler une mauvaise traduction ?</strong></summary>
+
+Dans l’historique, activez la VO et copiez uniquement la réplique anglaise et sa traduction. Ajoutez le nom de la mission et le moteur utilisé dans un [signalement](https://github.com/Kjanalegt/Star-Trek-Online-Translator/issues/new). Retirez les informations personnelles et gardez votre clé API privée.
 
 </details>
 
 ---
 
-Projet communautaire indépendant, sans affiliation avec Star Trek Online.
+[Guide complet](src/LISEZ-MOI.txt) · [Sources de la v0.69](src/) · [Notes de version](https://github.com/Kjanalegt/Star-Trek-Online-Translator/releases/tag/v0.69-LCARS)
+
+Projet communautaire indépendant, sans affiliation avec Star Trek Online. 🖖

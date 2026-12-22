@@ -15,6 +15,8 @@ import requests
 
 ROOT = Path(__file__).resolve().parent
 ARGOS_PYTHON = Path(sys.executable)
+if ARGOS_PYTHON.name.lower() == "pythonw.exe":
+    ARGOS_PYTHON = ARGOS_PYTHON.with_name("python.exe")
 ARGOS_LOG = ROOT / "argos_errors.log"
 PREFIX = "STO_ARGOS:"
 
@@ -24,9 +26,10 @@ EFFORT = "none"
 DEFAULT_PROMPT = """Traduis les dialogues de Star Trek Online de l'anglais vers un français naturel et concis. Vouvoie les officiers. Garde les noms propres, les préfixes des vaisseaux, les nombres et les sauts de ligne. En contexte de détection, « I'm reading » signifie « Je détecte ». « Incoming hail » annonce une communication entrante et « Return fire » signifie « Ripostez ». Ne rajoute aucun commentaire."""
 
 
-def profile(engine, instructions, enhanced=True):
+def profile(engine, instructions, enhanced=True, formal=True):
     version = {
-        "argos": "opus-fr-1.9-sto5" if enhanced else "opus-fr-1.9-sto4",
+        "argos": ("opus-fr-1.9-sto6" if enhanced else "opus-fr-1.9-sto4")
+        + ("-vous1" if formal else ""),
         "openai": OPENAI_MODEL + "-" + EFFORT,
     }[engine]
     return version + "-" + hashlib.sha256(instructions.encode()).hexdigest()[:16]
@@ -161,9 +164,7 @@ class ArgosEngine:
 
     def _start(self):
         if not self.python.is_file():
-            raise RuntimeError(
-                "Argos non installé : lancez INSTALLER.bat, puis réessayez."
-            )
+            raise RuntimeError("Argos non installé : extrayez de nouveau le ZIP.")
         if self.proc is not None and self.proc.poll() is None:
             return
         self.close()

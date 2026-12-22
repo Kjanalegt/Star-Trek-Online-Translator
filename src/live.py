@@ -1,3 +1,4 @@
+from lcars import Home, Journal, STYLE, button, discover, readable, local_ready
 import math, sys, os, time, sqlite3, queue, threading, ctypes
 from ctypes import wintypes
 from pathlib import Path
@@ -34,7 +35,6 @@ from PyQt5.QtGui import (
 )
 from PyQt5.QtCore import QSettings
 from chatlog import Tail, latest, recent
-from install_argos import installed
 
 GUIDE = Path(__file__).with_name("LISEZ-MOI.txt").read_text(encoding="utf-8")
 
@@ -69,7 +69,7 @@ def native_message(message):
 
 
 class Signals(QObject):
-    result = pyqtSignal(int, str, str, str, float, str)
+    result = pyqtSignal(int, str, str, str, float, str, str)
     error = pyqtSignal(int, object, str)
 
 
@@ -236,20 +236,20 @@ class StarfleetBadge(QWidget):
 class Window(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("STO Live Translator — V0.67-Public")
+        self.setWindowTitle("STO Live Translator — V0.69-LCARS")
         self.setWindowFlags(
             Qt.Window
             | Qt.WindowStaysOnTopHint
             | Qt.WindowMinimizeButtonHint
             | Qt.WindowCloseButtonHint
         )
-        self.resize(760, 560)
-        self.setStyleSheet(
-            """QWidget {background:#142131;color:#e5f1ff;} QLineEdit,QPlainTextEdit,QComboBox,QSpinBox {background:#203449;color:#e5f1ff;} QPushButton {padding:6px;background:#34516d;} QPushButton:hover {background:#436582;} QTabWidget::pane {border:1px solid #536e88; top:-1px;} QTabBar::tab {background:#263b50;color:#dbeaff;padding:8px 18px;border:1px solid #536e88;margin-right:2px;} QTabBar::tab:selected {background:#34516d;color:#ffffff;border-bottom:2px solid #76b8ff;} QTabBar::tab:hover {background:#436582;} QComboBox QAbstractItemView {background:#203449;color:#e5f1ff;selection-background-color:#34516d;}"""
-        )
+        self.resize(722, 432)
+        self.setStyleSheet(STYLE)
         root_layout = QVBoxLayout(self)
-        tabs = QTabWidget()
-        root_layout.addWidget(tabs)
+        self.back = button("‹  Accueil LCARS", lambda: self.page(self.home))
+        root_layout.addWidget(self.back)
+        self.tabs = tabs = QTabWidget()
+        root_layout.addWidget(tabs, 1)
         main = QWidget()
         translation = QWidget()
         tabs.addTab(main, "Direct")
@@ -319,13 +319,19 @@ class Window(QWidget):
         self.engine_info = QLabel()
         self.engine_info.setWordWrap(True)
         tl.addWidget(self.engine_info)
-        self.sto_fr = QCheckBox("Français STO • ordres de combat et noms des peuples")
+        self.sto_fr = QCheckBox(
+            "Français STO • combat, capteurs, voyages temporels et noms des peuples"
+        )
         self.sto_fr.setChecked(self.settings.value("sto_fr_v1", True, type=bool))
         self.sto_fr.setToolTip(
-            "Décochez pour retrouver les traductions Argos de la version 0.6.6."
+            "Décochez cette case et le vouvoiement pour retrouver les règles de la v0.6.6."
         )
         tl.addWidget(self.sto_fr)
         self.sto_fr.toggled.connect(self.toggle_sto_fr)
+        self.formal = QCheckBox("Vouvoiement • adapter les dialogues Argos")
+        self.formal.setChecked(self.settings.value("formal_v1", True, type=bool))
+        self.formal.toggled.connect(self.toggle_formal)
+        tl.addWidget(self.formal)
         self.style_title = QLabel()
         tl.addWidget(self.style_title)
         self.rules = QPlainTextEdit(self.settings.value("sto_rules_v1", DEFAULT_RULES))
@@ -356,14 +362,22 @@ class Window(QWidget):
         self.ambient.setChecked(
             self.settings.value("ignore_spectators", True, type=bool)
         )
-        l.addWidget(self.ambient)
+        switches = QHBoxLayout()
+        switches.addWidget(self.ambient)
+        self.bilingual = QCheckBox("Afficher la VO sous le français dans le journal")
+        self.bilingual.setChecked(self.settings.value("bilingual", False, type=bool))
+        self.bilingual.toggled.connect(
+            lambda checked: self.settings.setValue("bilingual", checked)
+        )
+
+        l.addLayout(switches)
         self.status = QLabel("Prêt")
         self.status.setTextFormat(Qt.PlainText)
         self.status.setWordWrap(True)
-        l.addWidget(self.status)
+
         self.output = QPlainTextEdit()
         self.output.setReadOnly(True)
-        l.addWidget(self.output)
+
         self.overlay = QWidget(None, Qt.Tool | Qt.WindowStaysOnTopHint)
         self.overlay.setWindowTitle("STO — Sous-titres")
         self.overlay.resize(900, 200)
@@ -468,9 +482,6 @@ class Window(QWidget):
             self.apply_lock(False)
         r = QHBoxLayout()
         l.addLayout(r)
-        b = QPushButton("Démarrer en direct")
-        b.clicked.connect(self.start)
-        r.addWidget(b)
         b = QPushButton("Tester les 5 derniers dialogues")
         b.clicked.connect(self.test)
         r.addWidget(b)
@@ -489,10 +500,10 @@ class Window(QWidget):
         self.seen = {}
         self.generation = 0
         self.tail = None
-        self.output.setMaximumBlockCount(3000)
+        self.output.setUndoRedoEnabled(False)
         self.chat_output.setMaximumBlockCount(3000)
         self.path.textChanged.connect(self.path_changed)
-        self.status.setText("Prêt • " + self.engine.currentText())
+        self.status.clear()
         self.thread = threading.Thread(target=self.worker, daemon=True)
         self.thread.start()
         self.f2.setEnabled(IS_WINDOWS)
@@ -502,19 +513,30 @@ class Window(QWidget):
             self.f2_status.setText(
                 "Raccourci global F2 disponible sous Windows uniquement."
             )
-        if self.settings.value("log_path", ""):
-            return
-        for root in [
-            Path(os.getenv("ProgramFiles(x86)", "C:/Program Files (x86)")) / "Steam",
-            Path("C:/Steam"),
-        ]:
-            p = (
-                root
-                / "steamapps/common/Star Trek Online/Star Trek Online_en/Star Trek Online/Live/logs/GameClient"
-            )
-            if p.is_dir():
-                self.path.setText(str(p))
-                break
+        if not readable(self.path.text()):
+            detected = discover()
+            if detected:
+                self.path.setText(detected)
+        self.journal = Journal(self)
+        self.home = Home(self)
+        root_layout.addWidget(self.journal, 1)
+        root_layout.addWidget(self.home, 1)
+        root_layout.addWidget(self.status)
+        self.status.setStyleSheet("color:#c6bcd4;font-size:13px;padding-left:9px")
+        self.page(self.home)
+
+    def page(self, widget):
+        for item in (self.home, self.tabs, self.journal):
+            item.setVisible(item is widget)
+        self.back.setVisible(widget is not self.home)
+        self.layout().activate()
+        if widget is self.home:
+            self.home.refresh()
+            self.resize(722, 432)
+        else:
+            self.resize(806, 650)
+            if widget is self.journal:
+                self.journal.render()
 
     def set_hotkey(self, checked):
         if not IS_WINDOWS:
@@ -570,11 +592,20 @@ class Window(QWidget):
         else:
             self.prompt.setPlainText(DEFAULT_PROMPT)
 
+    def toggle_formal(self, checked):
+        self.settings.setValue("formal_v1", checked)
+        self.cancel_pending()
+        self.status.setText(
+            "Argos • vouvoiement activé" if checked else "Argos • vouvoiement désactivé"
+        )
+
     def toggle_sto_fr(self, checked):
         self.settings.setValue("sto_fr_v1", checked)
         self.cancel_pending()
         self.status.setText(
-            "Argos • français STO" if checked else "Argos • règles de la v0.6.6"
+            "Argos • français STO"
+            if checked
+            else "Argos • terminologie étendue désactivée"
         )
 
     def style_changed(self):
@@ -603,6 +634,7 @@ class Window(QWidget):
         engine = self.engine.currentData()
         self.settings.setValue("engine_v06", engine)
         self.sto_fr.setVisible(engine == "argos")
+        self.formal.setVisible(engine == "argos")
         self.rules.setVisible(engine == "argos")
         self.prompt.setVisible(engine == "openai")
         self.style_title.setText(
@@ -615,7 +647,7 @@ class Window(QWidget):
         self.remember.setVisible(engine == "openai")
         self.engine_info.setText(
             {
-                "argos": "Traduction sur votre PC, sans clé et sans envoi du texte. En cas de problème, lancez INSTALLER_ARGOS.bat.",
+                "argos": "Traduction sur votre PC, sans clé et sans envoi du texte. En cas de problème, utilisez Installer sur l’accueil LCARS.",
                 "openai": "GPT-6 Luna • Effort de raisonnement désactivé. Chaque test envoie la phrase à OpenAI et utilise votre crédit API.",
             }[engine]
         )
@@ -636,10 +668,8 @@ class Window(QWidget):
         if self.engine.currentData() == "openai" and not self.key.text().strip():
             self.status.setText("Renseigner la clé OpenAI dans Traduction.")
             return False
-        if self.engine.currentData() == "argos" and not installed():
-            self.status.setText(
-                "Argos : lancez INSTALLER_ARGOS.bat pour installer le moteur isolé."
-            )
+        if self.engine.currentData() == "argos" and not local_ready():
+            self.status.setText("Cliquez sur Installer dans Accueil LCARS.")
             return False
         return True
 
@@ -803,6 +833,13 @@ class Window(QWidget):
         return super().eventFilter(obj, event)
 
     def closeEvent(self, event):
+        if self.home.busy or (self.home.task and self.home.task.isRunning()):
+            self.status.setText(
+                "Installation en cours. Attendez la fin avant de fermer."
+            )
+            event.ignore()
+            return
+        self.home.tick.stop()
         self.stop()
         self.jobs.put_nowait(None)
         self.save_key()
@@ -939,6 +976,7 @@ class Window(QWidget):
                         engine,
                         instructions,
                         self.sto_fr.isChecked(),
+                        self.formal.isChecked(),
                     )
                 )
             except queue.Full:
@@ -980,10 +1018,12 @@ class Window(QWidget):
             job = self.jobs.get()
             if job is None:
                 break
-            gen, kind, name, msg, key, start, engine, instructions, enhanced = job
+            gen, kind, name, msg, key, start, engine, instructions, enhanced, formal = (
+                job
+            )
             if gen != self.generation:
                 continue
-            cache_id = profile(engine, instructions, enhanced)
+            cache_id = profile(engine, instructions, enhanced, formal)
             try:
                 row = None
                 if db is not None and kind != "Demo":
@@ -1000,7 +1040,7 @@ class Window(QWidget):
                 else:
                     if engine == "argos":
                         target = translate_sto(
-                            msg, instructions, argos.translate, enhanced
+                            msg, instructions, argos.translate, enhanced, formal
                         )
                     elif engine == "openai":
                         target = online.translate(msg, key, instructions)
@@ -1028,7 +1068,7 @@ class Window(QWidget):
                     )
                 )
                 self.sig.result.emit(
-                    gen, kind, name, target, time.monotonic() - start, origin
+                    gen, kind, name, target, time.monotonic() - start, origin, msg
                 )
                 if db is None:
                     self.sig.error.emit(
@@ -1050,7 +1090,7 @@ class Window(QWidget):
         argos.close()
         online.session.close()
 
-    def show_result(self, gen, kind, name, msg, elapsed, origin=""):
+    def show_result(self, gen, kind, name, msg, elapsed, origin="", original=""):
         if gen != self.generation:
             return
         if kind == "Demo":
@@ -1068,7 +1108,7 @@ class Window(QWidget):
             self.display_subtitle(name or kind, msg)
         name = name or kind
         self.chat_output.appendPlainText(f"{name} — {elapsed:.2f} s\n{msg}\n")
-        self.output.appendPlainText(f"{name} — {elapsed:.2f} s\n{msg}\n")
+        self.journal.add(name, msg, original, elapsed)
         self.status.setText(f"{origin} • {elapsed:.2f} s")
 
 

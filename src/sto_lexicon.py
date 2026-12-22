@@ -1,6 +1,8 @@
 """Local STO terminology. Direct orders use exact matches, other lines go to OPUS-MT."""
 
 import re
+from temporal_fr import temporal_fr, mission_line
+from vouvoiement import formalize
 from sto_french import battle_source, bridge_line, polish
 from collections import Counter
 
@@ -150,7 +152,7 @@ def preserve_numbers(source, value, translate):
     return value + " [VO : " + source + "]"
 
 
-def translate_sto(text, rules, translate, enhanced=True):
+def translate_sto(text, rules, translate, enhanced=True, formal=True):
     entries, direct = glossary(rules)
     defaults, _ = glossary(DEFAULT_RULES)
     custom = [k for k, v in entries.items() if defaults.get(k) != v]
@@ -160,7 +162,15 @@ def translate_sto(text, rules, translate, enhanced=True):
         for sentence in re.split(r'(?<=[.!?])\s+(?=[A-Z"“])', paragraph.strip()):
             if not sentence:
                 continue
-            if values and any(values[-1].endswith(prefix) for prefix in PREFIXES):
+            if values and (
+                any(values[-1].endswith(prefix) for prefix in PREFIXES)
+                or (
+                    enhanced
+                    and values[-1].endswith(
+                        ("Mr.", "Mrs.", "Dr.", "Lt.", "Cmdr.", "Capt.")
+                    )
+                )
+            ):
                 values[-1] += " " + sentence
             else:
                 values.append(sentence)
@@ -172,7 +182,7 @@ def translate_sto(text, rules, translate, enhanced=True):
                 continue
             refine = enhanced and not any(k in key for k in custom)
             if refine:
-                line = bridge_line(sentence)
+                line = mission_line(sentence) or bridge_line(sentence)
                 if line:
                     result.append(line)
                     continue
@@ -189,12 +199,20 @@ def translate_sto(text, rules, translate, enhanced=True):
                 continue
             source = adapt(sentence, rules)
             if refine:
+                source = re.sub(r"\bMr\. President\b", "Mister President", source)
+                source = re.sub(r"\bMr\. (?=[A-Z])", "Mister ", source)
+                source = re.sub(r"\bDr\. (?=[A-Z])", "Doctor ", source)
+            if refine:
                 source = battle_source(source)
             value = preserve_numbers(source, translate(source), translate)
             for prefix in PREFIXES:
                 short = prefix.replace(".", "")
                 if prefix in sentence and short + " " not in sentence:
                     value = re.sub(r"\b" + short + r"(?=\s)", prefix, value)
-            result.append(polish(source, value) if refine else value)
+            if refine:
+                value = temporal_fr(source, polish(source, value))
+            if formal:
+                value = formalize(value)
+            result.append(value)
         lines.append(" ".join(result))
     return "\n".join(lines)

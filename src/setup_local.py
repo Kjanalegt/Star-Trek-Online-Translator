@@ -13,8 +13,8 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parent
 RUNTIME = ROOT / "python"
-PACKAGES = RUNTIME / "packages"
-MANIFEST = ROOT / "windows.json"
+PACKAGES = RUNTIME / "engine"
+MANIFEST = ROOT / "engine.json"
 STAMP = PACKAGES / ".installed"
 
 
@@ -31,11 +31,17 @@ def download(url, dest, expected):
             with urllib.request.urlopen(url, timeout=60) as response, dest.open(
                 "wb"
             ) as out:
+                total = int(response.headers.get("Content-Length", 0))
+                last = -1
                 while block := response.read(256 * 1024):
                     if out.tell() + len(block) > 80_000_000:
                         raise ValueError("Fichier trop volumineux")
                     checksum.update(block)
                     out.write(block)
+                    pc = min(100, int(100 * out.tell() / total)) if total else 0
+                    if pc != last:
+                        print("BLOCK", pc, flush=True)
+                        last = pc
             if checksum.hexdigest() != expected:
                 raise ValueError("Empreinte invalide : " + url.split("/")[-1])
             return
@@ -81,7 +87,11 @@ def prepare(repair=False):
 
 
 def run(*args):
-    return subprocess.call([sys.executable, "-X", "utf8", *args], cwd=ROOT)
+    return subprocess.call(
+        [sys.executable, "-X", "utf8", "-u", *args],
+        cwd=ROOT,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    )
 
 
 def main():
@@ -90,7 +100,7 @@ def main():
         or sys.version_info[:2] != (3, 13)
         or sys.maxsize < 2**32
     ):
-        raise RuntimeError("Utilisez LANCER.bat sur Windows x64.")
+        raise RuntimeError("Utilisez LANCER.exe sur Windows x64.")
     repair = "--repair" in sys.argv
     ready = ROOT / "python" / ".local-ok"
     if (
@@ -105,12 +115,12 @@ def main():
     prepare(repair)
     if run("-c", "from PyQt5 import QtWidgets; import requests,sqlite3"):
         print(
-            "Interface indisponible. Verifiez Microsoft Visual C++ x64 et relancez INSTALLER.bat."
+            "Interface indisponible. Verifiez Microsoft Visual C++ x64 et extrayez de nouveau le ZIP."
         )
         return 1
     if run("install_argos.py", *(["--repair"] if "--model" in sys.argv else [])):
         print(
-            "Mode local indisponible. Relancez INSTALLER_ARGOS.bat. OpenAI est facultatif."
+            "Mode local indisponible. Relancez l’installation. OpenAI est facultatif."
         )
         return 2
     ready.touch()

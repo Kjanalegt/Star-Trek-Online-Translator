@@ -30,9 +30,11 @@ def install():
             "wb"
         ) as out:
             response.raise_for_status()
+            size = int(response.headers.get("Content-Length") or 65000000)
             for chunk in response.iter_content(1024 * 256):
                 out.write(chunk)
                 digest.update(chunk)
+                print("MODEL", min(100, 100 * out.tell() // size), flush=True)
                 if out.tell() > 70000000:
                     raise ValueError("Archive inattendue")
         if digest.hexdigest() != DIGEST:

@@ -8,6 +8,7 @@ class Translator:
         if sys.platform == "win32":
             import ctypes
             from pathlib import Path
+
             # Reuse the bundled Qt runtime on PCs without the system C++ runtime.
             try:
                 self.cpp = ctypes.WinDLL("msvcp140.dll", winmode=0x800)

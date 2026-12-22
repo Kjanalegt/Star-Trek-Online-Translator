@@ -4,7 +4,9 @@ __pycache__/
 *.log
 .env
 .env.*
+*.zip
+*.exe
+python/
+translate-en_fr-1_9/
 .venv*/
-translate-en_fr-*/
-src/python/*
-!src/python/python313._pth
+STO-*.txt

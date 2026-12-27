@@ -5,7 +5,7 @@
   Windows 64 bits · Python inclus · Traduction locale gratuite sans clé API
 </p>
 
-<h3 align="center"><a href="https://github.com/Kjanalegt/Star-Trek-Online-Translator/releases/download/v0.75/STO-Live-v0.75.zip">⬇ Télécharger la v0.75 pour Windows · 67 Mo</a></h3>
+<h3 align="center"><a href="https://github.com/Kjanalegt/Star-Trek-Online-Translator/releases/download/v0.75/STO-Live-v0.75-PublicTestRelease.zip">⬇ Télécharger la v0.75 pour Windows · 67 Mo</a></h3>
 
 <p align="center">
   <a href="https://github.com/Kjanalegt/Star-Trek-Online-Translator/releases">Toutes les versions</a> ·

@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://github.com/Kjanalegt/Star-Trek-Online-Translator/releases">Toutes les versions</a> ·
-  <!-- VIDEO --> Vidéo : à venir ·
+  <a href="https://www.youtube.com/watch?v=nCZ0hX7ltXo">Vidéo Tuto</a>·
   <a href="https://github.com/Kjanalegt/Star-Trek-Online-Translator/issues">Signaler un problème</a>
 </p>
 
